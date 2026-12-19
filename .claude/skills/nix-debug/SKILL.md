@@ -7,7 +7,7 @@ allowed-tools: Bash(ssh moyfii *)
 
 ## Instructions
 
-You can run commands on moyfii via `ssh moyfii <command>`.
+You can run commands on moyfii via `ssh moyfii <command>`. The alias points at moyfii's LAN address, so it only works from the home network; Tailscale SSH policy blocks the Mac. If the connection times out, tell the user rather than retrying the Tailscale hostname.
 
 ### Commands you can run directly
 
@@ -43,20 +43,16 @@ ssh moyfii free -h
 ssh moyfii uname -r
 ```
 
-### Service names reference
+### Finding unit names
 
-| Service | systemd unit | Docker container |
-|---------|-------------|-----------------|
-| Jellyfin | `jellyfin.service` | — |
-| Sonarr | `sonarr.service` | — |
-| Radarr | `radarr.service` | — |
-| Prowlarr | `prowlarr.service` | — |
-| qBittorrent | `docker-qbittorrent.service` | `qbittorrent` |
-| Gluetun | `docker-gluetun.service` | `gluetun` |
-| FlareSolverr | `docker-flaresolverr.service` | `flaresolverr` |
-| Homepage | `docker-homepage.service` | `homepage` |
-| Uptime Kuma | `docker-uptime-kuma.service` | `uptime-kuma` |
-| Tailscale | `tailscaled.service` | — |
+Native services run as `<name>.service`; containers as `docker-<name>.service` with container name `<name>`. List them with:
+
+```bash
+ssh moyfii systemctl list-units --type=service --no-pager
+ssh moyfii docker ps --format '{{.Names}}'
+```
+
+Containers that share Gluetun's network (`qbittorrent`, `qbit-port-sync`, `mousehole`) fail together when `gluetun` is unhealthy.
 
 ### Commands that need sudo
 
@@ -68,7 +64,7 @@ These require sudo and you CANNOT run them via SSH. Instead, ask the user to run
 - `sudo systemctl restart <service>`
 - `sudo systemctl stop/start <service>`
 - `sudo docker pull <image>`
-- `sudo nixos-rebuild switch --flake '.#homelab'`
+- `sudo nixos-rebuild switch --refresh --flake 'github:nmohsin/homelab#homelab'` (always single-quote flake refs; the user's shell is zsh)
 - `sudo nix-collect-garbage -d`
 
 Format your request like:
