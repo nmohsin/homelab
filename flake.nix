@@ -53,6 +53,7 @@
             audiobookshelf = 13378;
             ravebsd = 8888;
             storyteller = 8001;
+            immich = 2283;
           };
         };
         modules = [

@@ -32,7 +32,7 @@ NixOS configuration for the family homelab server (hostname: `moyfii`).
 │   └─────────────────────────────────────────────────────┘   │
 │   ┌─ Documents ─────────────────────────────────────────┐   │
 │   │  Paperless-ngx :28981    Nextcloud :8085            │   │
-│   │  Stirling PDF  :8490                                │   │
+│   │  Stirling PDF  :8490     Immich :2283               │   │
 │   └─────────────────────────────────────────────────────┘   │
 │   ┌─ Monitoring ────────────────────────────────────────┐   │
 │   │  Homepage :3000    Uptime Kuma :3001                │   │
@@ -51,7 +51,7 @@ NixOS configuration for the family homelab server (hostname: `moyfii`).
 - **Media group (GID 994)** — Sonarr, Radarr, Bazarr, Jellyfin, and qBittorrent all need read/write access to the same directories under `/data`. A shared `media` group is the simplest way to express this without running any service as root or managing complex ACLs.
 - **Docker via `virtualisation.oci-containers`** — running `docker-compose` separately would mean managing a parallel lifecycle outside NixOS. Using `virtualisation.oci-containers` instead keeps containers part of the declarative system config: NixOS generates a systemd unit per container, handling restarts and dependencies consistently with native services. Do not use Docker's `--restart` flags (they conflict with systemd).
 - **Centralized port numbers** — with many services, port assignments scattered across modules are easy to collide and hard to audit. Defining all ports once in `flake.nix` as `specialArgs.ports` gives a single place to check what's in use and change a port without hunting through multiple files.
-- **Native vs Docker** — native NixOS modules (Jellyfin, Sonarr, Radarr, Readarr, Prowlarr, Bazarr, Paperless-ngx, Nextcloud) are preferred because NixOS manages their users, systemd hardening, and config files properly. Docker is used only where no native module exists or where the container approach is materially simpler (qBittorrent, FlareSolverr, Recyclarr, Homepage, Uptime Kuma).
+- **Native vs Docker** — native NixOS modules (Jellyfin, Sonarr, Radarr, Readarr, Prowlarr, Bazarr, Paperless-ngx, Nextcloud, Immich) are preferred because NixOS manages their users, systemd hardening, and config files properly. Docker is used only where no native module exists or where the container approach is materially simpler (qBittorrent, FlareSolverr, Recyclarr, Homepage, Uptime Kuma).
 - **Recyclarr** — keeping Sonarr and Radarr quality profiles aligned with the TRaSH Guide manually would be a recurring chore prone to drift. Recyclarr automates this by syncing quality profiles and custom formats every 6 hours. Config is inline in `arr.nix`; API keys are in `secrets/arr-api-keys.yaml` (sops-encrypted).
 - **qBittorrent through Gluetun** — routing torrent traffic through a VPN prevents the ISP from seeing it, avoiding throttling and DMCA notices. qBittorrent uses `--network=container:gluetun` so all its traffic exits through Gluetun's ProtonVPN WireGuard tunnel; it cannot accidentally bypass the VPN. The WebUI port (8080) is exposed through Gluetun's port mappings.
 - **qbit-port-sync sidecar** — ProtonVPN's port-forwarded port changes on every VPN reconnect, and a stale port silently breaks incoming peer connections (seeding stalls, swarm health degrades). The `qbit-port-sync` sidecar (event-driven, Go, shares Gluetun's netns) watches Gluetun's `forwarded_port` file and updates qBittorrent's listening port via the Web API in under a second — no manual UI edits, no polling.
@@ -76,6 +76,7 @@ NixOS configuration for the family homelab server (hostname: `moyfii`).
 | Bazarr        | 6767 | Native NixOS   | `arr.nix`      |
 | FlareSolverr  | 8191 | Docker         | `arr.nix`      |
 | Nextcloud     | 8085 | Native NixOS   | `nextcloud.nix`  |
+| Immich        | 2283 | Native NixOS   | `immich.nix`     |
 | Paperless-ngx | 28981| Native NixOS   | `paperless.nix`  |
 | Stirling PDF  | 8490 | Native NixOS   | `stirling-pdf.nix` |
 | AudioBookshelf | 13378 | Native NixOS  | `audiobookshelf.nix` |

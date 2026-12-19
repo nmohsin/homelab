@@ -11,6 +11,7 @@
     ./modules/arr.nix
     ./modules/secrets.nix
     ./modules/homepage.nix
+    ./modules/immich.nix
     ./modules/monitoring.nix
     ./modules/paperless.nix
     ./modules/nextcloud.nix

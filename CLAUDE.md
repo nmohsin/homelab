@@ -19,7 +19,7 @@
 
 ## Services
 
-- **Native NixOS**: Sonarr, Radarr, Readarr, Prowlarr, Bazarr, Jellyfin, Jellyseerr (all in `arr.nix`), Paperless-ngx (`paperless.nix`), Nextcloud (`nextcloud.nix`), Stirling PDF (`stirling-pdf.nix`), AudioBookshelf (`audiobookshelf.nix`), Prometheus + Grafana (`monitoring.nix`)
+- **Native NixOS**: Sonarr, Radarr, Readarr, Prowlarr, Bazarr, Jellyfin, Jellyseerr (all in `arr.nix`), Paperless-ngx (`paperless.nix`), Nextcloud (`nextcloud.nix`), Immich (`immich.nix`), Stirling PDF (`stirling-pdf.nix`), AudioBookshelf (`audiobookshelf.nix`), Prometheus + Grafana (`monitoring.nix`)
 - **Docker**: qBittorrent (`vpn.nix`), Gluetun (`vpn.nix`), qbit-port-sync (`vpn.nix`), Mousehole (`vpn.nix`), FlareSolverr (`arr.nix`), Recyclarr (`arr.nix`), Homepage (`homepage.nix`), Uptime Kuma (`monitoring.nix`), cAdvisor (`monitoring.nix`)
 - qBittorrent uses `--network=container:gluetun` — all traffic routes through ProtonVPN
 - qbit-port-sync watches `/var/lib/gluetun/forwarded_port` (bind-mounted from Gluetun) and pushes the current forwarded port into qBittorrent's Web API. Shares gluetun's netns so it reaches qBittorrent as localhost — relies on qBittorrent's "Bypass authentication for clients on localhost" (default-on in LSIO qBittorrent). If disabled, add `QBIT_USER`/`QBIT_PASS` env vars sourced from sops
@@ -29,6 +29,7 @@
 - Recyclarr syncs TRaSH Guide quality profiles/custom formats into Sonarr+Radarr every 6h — config in `arr.nix`, API keys in `secrets/arr-api-keys.yaml`
 - Paperless-ngx provides document management with OCR, full-text search, auto-classification — data at `/data/paperless` on ZFS, PostgreSQL backend
 - Nextcloud provides file sync, sharing, and collaboration — data at `/data/nextcloud` on ZFS, PostgreSQL + Redis backend, nginx on port 8085
+- Immich provides photo and video backup with face recognition and search (CPU only) — files at `/data/immich` (ZFS dataset `tank/immich`), PostgreSQL + Redis backend
 - Storyteller (`storyteller.nix`) syncs narrated ebooks (text + audio alignment) — data at `/var/lib/storyteller`, secret key in `secrets/storyteller.yaml` (sops). Must create the secret before first deploy: `sops secrets/storyteller.yaml`, add `storyteller_secret_key: <openssl rand -base64 32 output>`
 - RaveBSD (`ravebsd.nix`) provides self-hosted book/audiobook search across LibGen, Anna's Archive, Z-Library, etc. — downloads directly to server and shelves into `/data/media/books` and `/data/media/audiobooks`. qBittorrent integration configured in RaveBSD's admin panel after first deploy (URL: `http://localhost:8080`, bypass-auth works since it shares the host network). Z-Lib/Mobilism credentials set in admin panel under Libraries. seccomp profile stored at `modules/files/seccomp-chromium.json`
 - Prometheus scrapes node_exporter (system + ZFS), exportarr instances (arr queue metrics for Sonarr/Radarr/Readarr/Prowlarr/Bazarr), and cAdvisor (Docker) — all exporter ports are localhost-only, no firewall rules needed
@@ -90,6 +91,9 @@
 - Sonarr is pinned to 4.x via the `nixpkgs-sonarr4` input because 26.11 ships a v5 prerelease; `nix flake update` won't move it
 - Nextcloud admin user is not managed by Nix; change its password via web UI or `nextcloud-occ user:resetpassword admin`
 - Nextcloud upgrades are version-locked (`pkgs.nextcloud35`) — can't skip major versions, bump explicitly
+- Immich needs the `tank/immich` dataset before first deploy (`sudo zfs create tank/immich`) — `immich-server` refuses to start unless `/data/immich` is a mount point
+- Immich accounts, storage template and storage labels are set in its web UI, not Nix. The first account created becomes the admin
+- Immich writes nightly database dumps to `/data/immich/backups`; restoring needs both a dump and the photo files
 - AudioBookshelf reads/writes `/data/media` (ReadWritePaths) and `/var/lib/audiobookshelf`; libraries are configured in the AB web UI, not Nix — state persists in `/var/lib/audiobookshelf`
 - AudioBookshelf has no `/metrics` endpoint (upstream issue advplyr/audiobookshelf#3831) — monitor via Uptime Kuma only, not Prometheus
 - Mousehole state (MAM cookie) lives in `/var/lib/mousehole` — not managed by Nix. Paste the `mam_id` cookie once via the web UI after first deploy

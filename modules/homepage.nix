@@ -87,6 +87,11 @@ let
             href: http://${host}:${toString ports.nextcloud}
             description: File sync and sharing
             ping: http://${host}:${toString ports.nextcloud}
+        - Immich:
+            icon: immich.png
+            href: http://${host}:${toString ports.immich}
+            description: Photo and video backup
+            ping: http://${host}:${toString ports.immich}
         - Stirling PDF:
             icon: stirling-pdf.png
             href: http://${host}:${toString ports.stirlingPdf}
