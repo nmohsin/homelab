@@ -3,8 +3,8 @@
 
   inputs = {
     nixpkgs.url = "github:NixOS/nixpkgs/nixos-26.11";
-    # Last 26.05 revision we ran. 26.11 ships a Sonarr 5 prerelease; drop this once 5 is stable.
-    nixpkgs-sonarr4.url = "github:NixOS/nixpkgs/b18a4b905f8d028dc4476412e6d6891728695379";
+    # 26.05 revision with Sonarr 4.0.20. 26.11 ships a Sonarr 5 prerelease; drop this once 5 is stable.
+    nixpkgs-sonarr4.url = "github:NixOS/nixpkgs/5d67bbb77f884d1241d78cc7037efa20762c5294";
     sops-nix = {
       url = "github:Mic92/sops-nix";
       inputs.nixpkgs.follows = "nixpkgs";

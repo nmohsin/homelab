@@ -11,7 +11,7 @@
 
       containers = {
         gluetun = {
-          image = "ghcr.io/qdm12/gluetun";
+          image = "ghcr.io/qdm12/gluetun:v3.41.3";
           environment = {
             VPN_SERVICE_PROVIDER = "custom";
             VPN_TYPE = "wireguard";
@@ -34,7 +34,7 @@
         };
 
         qbittorrent = {
-          image = "lscr.io/linuxserver/qbittorrent";
+          image = "lscr.io/linuxserver/qbittorrent:5.3.1";
           environment = {
             PUID = "1000";
             PGID = "994";
@@ -78,7 +78,7 @@
         # that MAM should register — otherwise the reported IP diverges from
         # qBittorrent's traffic and MAM flags the session.
         mousehole = {
-          image = "tmmrtn/mousehole:latest";
+          image = "tmmrtn/mousehole:0.6.0";
           environment = {
             TZ = "America/Los_Angeles";
             MOUSEHOLE_PORT = toString ports.mousehole;

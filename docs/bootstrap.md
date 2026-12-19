@@ -29,7 +29,7 @@
 11. Pull the qBittorrent Docker image **before** Gluetun starts (pulls fail through the VPN):
     ```bash
     sudo systemctl stop docker-gluetun
-    sudo docker pull lscr.io/linuxserver/qbittorrent
+    sudo docker pull lscr.io/linuxserver/qbittorrent:5.3.1
     sudo systemctl start docker-gluetun
     ```
 12. Set user passwords:

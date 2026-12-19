@@ -66,13 +66,15 @@
 - ProtonVPN WireGuard conf requires manual edits: (1) remove DNS line, (2) remove IPv6 from Address, (3) uncomment IPv6 endpoint
 - `AllowedIPs` must exclude `100.64.0.0/10` (Tailscale CGNAT range) — including it breaks Tailscale
 - Gluetun/WireGuard configured to start after `tailscaled` to avoid boot ordering conflicts
-- On fresh setup, pull qBittorrent image before Gluetun starts — pulls fail through the VPN: `sudo systemctl stop docker-gluetun && sudo docker pull lscr.io/linuxserver/qbittorrent && sudo systemctl start docker-gluetun`
+- On fresh setup, pull qBittorrent image before Gluetun starts — pulls fail through the VPN: `sudo systemctl stop docker-gluetun && sudo docker pull lscr.io/linuxserver/qbittorrent:5.3.1 && sudo systemctl start docker-gluetun`
 - Do not set qBittorrent's listening port manually in the Web UI — qbit-port-sync will overwrite it whenever Gluetun's forwarded port changes. Same reason: don't add UPnP-based port setters, they'll fight the sidecar
 - Gluetun's `VPN_PORT_FORWARDING_STATUS_FILE` must point inside `/tmp/gluetun/` (the shared mount), otherwise qbit-port-sync can't see updates
 
 ## Gotchas: Docker / Containers
 
 - Never use `--restart=unless-stopped` with `virtualisation.oci-containers` — NixOS manages restarts via systemd; combining both prevents containers from starting
+- ArrStack container images are pinned to version tags (`vpn.nix`, `arr.nix`) except qbit-port-sync — Docker only pulls missing images, so bump the tag to update; `:latest` never refreshes
+- Recyclarr bind-mounts the host's `/etc/resolv.conf` — Docker's generated one can't resolve github.com, which makes every sync fail
 - qBittorrent downloads to `/downloads` inside container = `/data/downloads` on host
 
 ## Gotchas: Services
@@ -93,7 +95,7 @@
 - Mousehole state (MAM cookie) lives in `/var/lib/mousehole` — not managed by Nix. Paste the `mam_id` cookie once via the web UI after first deploy
 - MAM session must be created with "Allow session to set dynamic seedbox IP" enabled (Preferences → Security on myanonamouse.net) before Mousehole can update anything
 - MAM also ASN-locks sessions — sticking with ProtonVPN keeps the ASN stable; switching VPN providers requires creating a new MAM session
-- On fresh setup, pull `tmmrtn/mousehole` before Gluetun starts (same VPN-blocks-pulls issue as qBittorrent): `sudo systemctl stop docker-gluetun && sudo docker pull tmmrtn/mousehole && sudo systemctl start docker-gluetun`
+- On fresh setup, pull `tmmrtn/mousehole` before Gluetun starts (same VPN-blocks-pulls issue as qBittorrent): `sudo systemctl stop docker-gluetun && sudo docker pull tmmrtn/mousehole:0.6.0 && sudo systemctl start docker-gluetun`
 
 ## Gotchas: Users / Auth
 

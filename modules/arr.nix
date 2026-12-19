@@ -185,8 +185,11 @@ in
   };
 
   virtualisation.oci-containers.containers.recyclarr = {
-    image = "ghcr.io/recyclarr/recyclarr:8";
-    volumes = [ "/var/lib/recyclarr:/config" ];
+    image = "ghcr.io/recyclarr/recyclarr:8.8.1";
+    volumes = [
+      "/var/lib/recyclarr:/config"
+      "/etc/resolv.conf:/etc/resolv.conf:ro"
+    ];
     environment = {
       CRON_SCHEDULE = "0 */6 * * *";
       TZ = "America/Los_Angeles";
@@ -195,7 +198,7 @@ in
   };
 
   virtualisation.oci-containers.containers.flaresolverr = {
-    image = "ghcr.io/flaresolverr/flaresolverr";
+    image = "ghcr.io/flaresolverr/flaresolverr:v3.5.2";
     environment = {
       LOG_LEVEL = "info";
       TZ = "America/Los_Angeles";
