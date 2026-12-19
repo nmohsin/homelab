@@ -7,10 +7,9 @@ When you download a new WireGuard config from ProtonVPN, apply these edits first
 3. **Uncomment the IPv6 endpoint** (needed for connectivity)
 4. **Ensure `AllowedIPs` excludes `100.64.0.0/10`** (Tailscale CGNAT range — including it breaks Tailscale)
 
-Then encrypt and deploy from your Mac:
+Then encrypt and commit from the Mac:
 
 ```bash
-# Copy edited config into the repo
 cp /path/to/edited/protonvpn.conf secrets/protonvpn.conf
 sops --encrypt --in-place secrets/protonvpn.conf
 git add secrets/protonvpn.conf
@@ -18,9 +17,11 @@ git commit -m "Update encrypted ProtonVPN config"
 git push
 ```
 
-Then on the homelab:
+The change goes live at the next morning auto-upgrade. A VPN change stops downloads if it's wrong, so it's better to deploy it right away while you can check it, on moyfii:
 
 ```bash
-git pull
-rebuild
+sudo nixos-rebuild switch --refresh --flake 'github:nmohsin/homelab#homelab'
+sudo docker logs gluetun --tail 50   # look for a healthy tunnel and a forwarded port
 ```
+
+Switching to a different VPN provider changes the egress ASN, which needs a new MyAnonaMouse session for Mousehole.

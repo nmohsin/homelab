@@ -7,3 +7,7 @@ result-*
 
 # Ignore NixOS interactive test driver history
 **/.nixos-test-history
+
+# Personal Claude Code files (machine-specific, e.g. moyfii LAN address)
+CLAUDE.local.md
+.claude/settings.local.json

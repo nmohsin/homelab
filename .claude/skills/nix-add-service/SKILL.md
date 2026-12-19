@@ -1,6 +1,6 @@
 ---
 name: nix-add-service
-description: Scaffold a new service in the homelab NixOS config. Adds port to flake.nix, creates/extends module, opens firewall on tailscale0, adds Homepage widget, updates README.md and CLAUDE.md. Use when adding a new service.
+description: Scaffold a new service in the homelab NixOS config. Adds port to flake.nix, creates/extends module, opens firewall on tailscale0, adds Homepage widget, updates README.md, test-builds on moyfii. Use when adding a new service.
 argument-hint: "[service-name]"
 arguments: service
 ---
@@ -42,7 +42,7 @@ Ask the user: Docker container or native NixOS service?
 
 IMPORTANT: Never use `--restart` flags — NixOS manages restarts via systemd.
 
-**Native NixOS** — enable the service module, add systemd hardening:
+**Native NixOS** — enable the service module. If the module doesn't ship its own hardening (check its source; Nextcloud, Paperless and Immich do), add the baseline:
 
 ```nix
 { ports, ... }:
@@ -84,22 +84,28 @@ Add an entry to the appropriate category in `servicesYaml`. Follow the existing 
 ### 5. Update `README.md`
 
 - Add the service to the **network topology** ASCII diagram
-- Add a row to the **Port reference** table (sorted alphabetically)
+- Add a row to the **Port reference** table (sorted alphabetically), with its data path and backend in Notes
+- Add the module to **File structure**
 - If the service has any operational notes, add them under Procedures
 
-### 6. Update `CLAUDE.md`
+### 6. Record gotchas
 
-- Add the service to the appropriate bullet under **## Services** (Native NixOS or Docker)
-- Add any gotchas discovered during setup under the relevant **## Gotchas** section
+Add anything non-obvious learned during setup to the matching file in `.claude/rules/` (usually `services.md`). Add it to `CLAUDE.md` only if it applies to every session. If the service has setup done outside Nix (web UI config, a dataset, a secret), add the steps to `docs/bootstrap.md`.
 
-### 7. Remind about Uptime Kuma
+### 7. Test-build on moyfii
+
+Run `just check` from the repo root. It copies the working tree to moyfii and runs `nixos-rebuild build` (no sudo, nothing is switched). Fix any evaluation or build errors before committing. Formatting is handled by the project hook; fix anything statix reports.
+
+### 8. Deploy
+
+Commit on a branch, or on `main` only if the user wants it live at the next 07:00 auto-upgrade. If the service needs one-time setup first (a ZFS dataset, a sops secret, an image pre-pull for containers sharing Gluetun's network), give the user those commands, then the deploy command for moyfii:
+
+```bash
+sudo nixos-rebuild switch --refresh --flake 'github:nmohsin/homelab/<branch-or-commit>#homelab'
+```
+
+Always single-quote the flake ref (zsh globbing).
+
+### 9. Remind about Uptime Kuma
 
 Tell the user: "Add a monitor in Uptime Kuma (`http://moyfii.tail083295.ts.net:3001`) for the new service. Use the Tailscale FQDN as the URL. If the service returns non-200 at root, use a `/ping` or `/health` endpoint."
-
-### 8. Harden (native services only)
-
-If the new service is a native NixOS service (not Docker), invoke `/nix-harden` on the module to review and apply systemd hardening.
-
-### 9. Format
-
-Run `nixfmt` on all changed `.nix` files.
