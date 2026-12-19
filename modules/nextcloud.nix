@@ -4,6 +4,9 @@
   tailnetHost,
   ...
 }:
+let
+  inherit (import ../lib/systemd.nix) needsData;
+in
 {
   services.nextcloud = {
     enable = true;
@@ -44,9 +47,9 @@
 
   # Nextcloud's files live on ZFS at /data/nextcloud (the module creates the directory).
   systemd.services = {
-    nextcloud-setup.after = [ "zfs-mount.service" ];
-    phpfpm-nextcloud.after = [ "zfs-mount.service" ];
-    nginx.after = [ "zfs-mount.service" ];
+    nextcloud-setup = needsData;
+    phpfpm-nextcloud = needsData;
+    nginx = needsData;
   };
 
   networking.firewall.interfaces.tailscale0.allowedTCPPorts = [ ports.nextcloud ];

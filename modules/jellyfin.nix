@@ -1,6 +1,6 @@
 { ports, ... }:
 let
-  inherit (import ../lib/hardening.nix) hardened;
+  inherit (import ../lib/systemd.nix) hardened needsData;
 in
 {
   services = {
@@ -11,8 +11,7 @@ in
   systemd.services = {
     # The Jellyfin module ships its own hardening (including ProtectSystem = true).
     # We add a private /tmp, hide /home, and give it read-only access to the library.
-    jellyfin = {
-      after = [ "zfs-mount.service" ];
+    jellyfin = needsData // {
       serviceConfig = {
         NoNewPrivileges = true;
         PrivateTmp = true;

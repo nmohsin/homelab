@@ -27,6 +27,9 @@
           sonarr4 = nixpkgs-sonarr4.legacyPackages.x86_64-linux.sonarr;
           # moyfii's Tailscale MagicDNS name, used in links and allowed-host lists.
           tailnetHost = "moyfii.tail083295.ts.net";
+          # UID that qBittorrent and RaveBSD run as. Their files on /data belong to it. It is not
+          # nadeem's UID (1002); changing it means re-owning those files.
+          containerUid = 1000;
           ports = {
             # Media
             jellyfin = 8096;

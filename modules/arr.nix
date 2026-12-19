@@ -7,7 +7,7 @@
   ...
 }:
 let
-  inherit (import ../lib/hardening.nix) hardened;
+  inherit (import ../lib/systemd.nix) hardened needsData;
 
   # Every arr app has an API key in the same sops file. Recyclarr and exportarr read them.
   arrApps = [
@@ -70,8 +70,7 @@ in
   systemd.services = {
     prowlarr.serviceConfig = hardened [ "/var/lib/prowlarr" ];
 
-    sonarr = {
-      after = [ "zfs-mount.service" ];
+    sonarr = needsData // {
       serviceConfig =
         hardened [
           "/var/lib/sonarr"
@@ -81,8 +80,7 @@ in
         // groupWritable;
     };
 
-    radarr = {
-      after = [ "zfs-mount.service" ];
+    radarr = needsData // {
       serviceConfig =
         hardened [
           "/var/lib/radarr"
@@ -92,8 +90,7 @@ in
         // groupWritable;
     };
 
-    readarr = {
-      after = [ "zfs-mount.service" ];
+    readarr = needsData // {
       serviceConfig =
         hardened [
           "/var/lib/readarr"
@@ -106,8 +103,7 @@ in
 
     # The Bazarr module ships its own hardening with ProtectSystem = "full".
     # We only tighten that to "strict" and list the paths it may write.
-    bazarr = {
-      after = [ "zfs-mount.service" ];
+    bazarr = needsData // {
       serviceConfig = {
         ProtectSystem = lib.mkForce "strict";
         ReadWritePaths = [

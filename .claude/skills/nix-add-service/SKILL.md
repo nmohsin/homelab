@@ -47,7 +47,7 @@ IMPORTANT: Never use `--restart` flags — NixOS manages restarts via systemd.
 ```nix
 { ports, ... }:
 let
-  inherit (import ../lib/hardening.nix) hardened;
+  inherit (import ../lib/systemd.nix) hardened needsData;
 in
 {
   services.$service.enable = true;
@@ -58,7 +58,7 @@ in
 }
 ```
 
-If the service needs ZFS data under `/data`, add `after = [ "zfs-mount.service" ];`.
+If the service uses `/data`, write `systemd.services.$service = needsData // { serviceConfig = ...; };`.
 
 ### 3. Import the module (if new file)
 

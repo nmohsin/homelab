@@ -1,10 +1,14 @@
 {
   config,
+  containerUid,
   pkgs,
   ports,
   tailnetHost,
   ...
 }:
+let
+  inherit (import ../lib/systemd.nix) needsData;
+in
 {
   # The ProtonVPN WireGuard config, decrypted at boot and mounted into Gluetun.
   sops.secrets.protonvpn_conf = {
@@ -43,7 +47,7 @@
     qbittorrent = {
       image = "lscr.io/linuxserver/qbittorrent:5.3.1";
       environment = {
-        PUID = toString config.users.users.nadeem.uid;
+        PUID = toString containerUid;
         PGID = toString config.users.groups.media.gid;
         TZ = config.time.timeZone;
         WEBUI_PORT = toString ports.qbittorrent;
@@ -105,9 +109,13 @@
     };
   };
 
-  systemd.services."docker-qbittorrent".serviceConfig.ExecStartPre = [
-    "-${pkgs.coreutils}/bin/rm -f /data/qbittorrent/config/qBittorrent/lockfile"
-  ];
+  # qBittorrent keeps its config and downloads on /data. A crash can leave a stale lockfile
+  # that stops it from starting, so remove it first.
+  systemd.services.docker-qbittorrent = needsData // {
+    serviceConfig.ExecStartPre = [
+      "-${pkgs.coreutils}/bin/rm -f /data/qbittorrent/config/qBittorrent/lockfile"
+    ];
+  };
 
   systemd.tmpfiles.rules = [
     "d /var/lib/gluetun 0755 root root -"

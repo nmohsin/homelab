@@ -1,6 +1,6 @@
 { ports, ... }:
 let
-  inherit (import ../lib/hardening.nix) hardened;
+  inherit (import ../lib/systemd.nix) hardened needsData;
 in
 {
   services.audiobookshelf = {
@@ -11,8 +11,7 @@ in
 
   users.users.audiobookshelf.extraGroups = [ "media" ];
 
-  systemd.services.audiobookshelf = {
-    after = [ "zfs-mount.service" ];
+  systemd.services.audiobookshelf = needsData // {
     serviceConfig = hardened [
       "/var/lib/audiobookshelf"
       "/data/media"

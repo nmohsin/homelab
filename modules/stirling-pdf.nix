@@ -1,6 +1,6 @@
 { pkgs, ports, ... }:
 let
-  inherit (import ../lib/hardening.nix) hardened;
+  inherit (import ../lib/systemd.nix) hardened;
 in
 {
   services.stirling-pdf = {

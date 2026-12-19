@@ -50,10 +50,11 @@ file you edit and reports `statix` findings. Fix what statix reports.
 - Never hand-edit `hardware-configuration.nix`.
 - Keep the LTS kernel (`pkgs.linuxPackages`); ZFS modules must match it.
 - Native services without their own hardening use `hardened [ <writable paths> ]` from
-  `lib/hardening.nix` (`NoNewPrivileges`, `PrivateTmp`, `ProtectHome`, `ProtectSystem = "strict"`).
+  `lib/systemd.nix` (`NoNewPrivileges`, `PrivateTmp`, `ProtectHome`, `ProtectSystem = "strict"`).
   Modules that ship hardening (Nextcloud, Paperless, Immich) are left alone; Jellyfin and Bazarr only
   get small additions on top of theirs.
-- Services that use `/data` get `after = [ "zfs-mount.service" ];` (import alone doesn't mount datasets).
+- Units that use `/data` start from `needsData` (`lib/systemd.nix`): after and requiring `zfs-mount.service`,
+  so they never start against an unmounted pool.
 - Create directories with `systemd.tmpfiles.rules`; keep activation scripts for copying or templating files.
 - Secrets go through sops-nix, declared with `sops.secrets.<name>` in the module that uses them, never
   plain text in a module.
