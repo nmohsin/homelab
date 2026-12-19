@@ -1,5 +1,6 @@
 _: {
-  services.tailscale.enable = true;
-
-  networking.firewall.allowedUDPPorts = [ 41641 ];
+  services.tailscale = {
+    enable = true;
+    openFirewall = true; # Tailscale's WireGuard port (UDP 41641)
+  };
 }

@@ -42,7 +42,7 @@ Quote every flake ref (`'.#homelab'`): zsh treats `#` as a glob.
     ```bash
     sudo tailscale up --ssh
     ```
-14. Pull the images of containers that share Gluetun's network **before** Gluetun starts (pulls fail through the VPN). Use the tags in `modules/vpn.nix`:
+14. Pull the images of containers that share Gluetun's network **before** Gluetun starts (pulls fail through the VPN). Use the tags in `modules/downloads.nix`:
     ```bash
     sudo systemctl stop docker-gluetun
     sudo docker pull lscr.io/linuxserver/qbittorrent:5.3.1
@@ -60,7 +60,7 @@ Quote every flake ref (`'.#homelab'`): zsh treats `#` as a glob.
 
 - Sonarr, Radarr, Readarr: Settings > Download Clients > Remote Path Mappings. Host `localhost`, Remote `/downloads`, Local `/data/downloads`
 - Prowlarr: add indexers and sync to Sonarr/Radarr
-- Jellyseerr: connect Sonarr, Radarr and Jellyfin
+- Seerr: connect Sonarr, Radarr and Jellyfin
 - Mousehole: paste the MAM `mam_id` cookie (the MAM session must allow setting the dynamic seedbox IP)
 - Immich: create the admin account first, then turn on the storage template, add other users and give each a storage label
 - AudioBookshelf: add libraries

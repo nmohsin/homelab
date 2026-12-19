@@ -1,7 +1,7 @@
-{
-  ports,
-  ...
-}:
+{ config, ports, ... }:
+let
+  inherit (import ../lib/systemd.nix) needsData;
+in
 {
   services.paperless = {
     enable = true;
@@ -11,7 +11,7 @@
     consumptionDir = "/data/paperless/consume";
     consumptionDirIsPublic = true;
     settings = {
-      PAPERLESS_TIME_ZONE = "America/Los_Angeles";
+      PAPERLESS_TIME_ZONE = config.time.timeZone;
       PAPERLESS_OCR_LANGUAGE = "eng";
       PAPERLESS_CONSUMER_POLLING_INTERVAL = 30;
       PAPERLESS_CONSUMER_RECURSIVE = true;
@@ -19,18 +19,14 @@
     };
   };
 
+  # Paperless's files live on ZFS under /data/paperless. The module creates dataDir and
+  # consumptionDir itself (consume is world-writable because consumptionDirIsPublic is set).
   systemd.services = {
-    paperless-scheduler.after = [ "zfs-import-tank.service" ];
-    paperless-consumer.after = [ "zfs-import-tank.service" ];
-    paperless-web.after = [ "zfs-import-tank.service" ];
-    paperless-task-queue.after = [ "zfs-import-tank.service" ];
+    paperless-scheduler = needsData;
+    paperless-consumer = needsData;
+    paperless-web = needsData;
+    paperless-task-queue = needsData;
   };
-
-  system.activationScripts.paperless-dirs.text = ''
-    mkdir -p /data/paperless/{data,consume}
-    chown -R paperless:paperless /data/paperless
-    chmod 775 /data/paperless/consume
-  '';
 
   networking.firewall.interfaces.tailscale0.allowedTCPPorts = [ ports.paperless ];
 }

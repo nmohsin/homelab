@@ -46,24 +46,19 @@ IMPORTANT: Never use `--restart` flags — NixOS manages restarts via systemd.
 
 ```nix
 { ports, ... }:
+let
+  inherit (import ../lib/systemd.nix) hardened needsData;
+in
 {
   services.$service.enable = true;
 
-  systemd.services.$service = {
-    serviceConfig = {
-      NoNewPrivileges = true;
-      PrivateTmp = true;
-      ProtectHome = true;
-      ProtectSystem = "strict";
-      ReadWritePaths = [ "/var/lib/$service" ];
-    };
-  };
+  systemd.services.$service.serviceConfig = hardened [ "/var/lib/$service" ];
 
   networking.firewall.interfaces.tailscale0.allowedTCPPorts = [ ports.$service ];
 }
 ```
 
-If the service needs ZFS data, add `after = [ "zfs-import-tank.service" ];`.
+If the service uses `/data`, write `systemd.services.$service = needsData // { serviceConfig = ...; };`.
 
 ### 3. Import the module (if new file)
 
@@ -71,15 +66,13 @@ If you created a new module file, add it to the imports in `configuration.nix`.
 
 ### 4. Add Homepage widget in `modules/homepage.nix`
 
-Add an entry to the appropriate category in `servicesYaml`. Follow the existing pattern exactly:
+Add a `tile` line to the right group in the `services` list:
 
-```yaml
-- ServiceName:
-    icon: servicename.png
-    href: http://${host}:${toString ports.$service}
-    description: Short description
-    ping: http://${host}:${toString ports.$service}
+```nix
+(tile "ServiceName" "servicename.png" ports.$service "Short description")
 ```
+
+The icon is a filename from Homepage's icon set, or `mdi-<name>` for a Material Design icon.
 
 ### 5. Update `README.md`
 

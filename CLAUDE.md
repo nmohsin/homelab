@@ -41,16 +41,23 @@ file you edit and reports `statix` findings. Fix what statix reports.
 ## Hard rules
 
 - Service ports are defined once in `specialArgs.ports` (`flake.nix`) and referenced as `ports.<name>`.
+  The Tailscale hostname is `specialArgs.tailnetHost`; the time zone is `config.time.timeZone`. Don't
+  retype either.
 - Service ports open only on `networking.firewall.interfaces.tailscale0.allowedTCPPorts`, never globally.
 - Containers use `virtualisation.oci-containers`. Never add `--restart` flags; systemd manages restarts.
 - Pin new container images to version tags. Docker only pulls missing images, so `:latest` never
   updates. (Homepage, RaveBSD, Storyteller and qbit-port-sync are still on `:latest`.)
 - Never hand-edit `hardware-configuration.nix`.
 - Keep the LTS kernel (`pkgs.linuxPackages`); ZFS modules must match it.
-- Native services without their own hardening get `NoNewPrivileges`, `PrivateTmp`, `ProtectHome` and
-  `ProtectSystem = "strict"` with matching `ReadWritePaths`. Modules that ship hardening (Nextcloud,
-  Paperless, Immich) are left alone.
-- Secrets go through sops-nix (`modules/secrets.nix`), never plain text in a module.
+- Native services without their own hardening use `hardened [ <writable paths> ]` from
+  `lib/systemd.nix` (`NoNewPrivileges`, `PrivateTmp`, `ProtectHome`, `ProtectSystem = "strict"`).
+  Modules that ship hardening (Nextcloud, Paperless, Immich) are left alone; Jellyfin and Bazarr only
+  get small additions on top of theirs.
+- Units that use `/data` start from `needsData` (`lib/systemd.nix`): after and requiring `zfs-mount.service`,
+  so they never start against an unmounted pool.
+- Create directories with `systemd.tmpfiles.rules`; keep activation scripts for copying or templating files.
+- Secrets go through sops-nix, declared with `sops.secrets.<name>` in the module that uses them, never
+  plain text in a module.
 - System packages go in `modules/packages.nix`.
 - `.justfile` is just syntax, not Make: write `$var`, not `$$var`.
 - A change is done when the same commit updates `README.md` (port table, file structure) and, for a new
@@ -59,6 +66,6 @@ file you edit and reports `statix` findings. Fix what statix reports.
 ## Things configured outside Nix
 
 These live in web UIs or were set by hand; don't expect to find them in the repo:
-Uptime Kuma monitors, Grafana dashboards, Jellyseerr/Immich/AudioBookshelf setup, arr remote path
+Uptime Kuma monitors, Grafana dashboards, Seerr/Immich/AudioBookshelf setup, arr remote path
 mappings, the Mousehole MAM cookie, user passwords, and the ZFS properties
 `com.sun:auto-snapshot=true` on `tank` and `=false` on `tank/downloads`.

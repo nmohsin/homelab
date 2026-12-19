@@ -1,8 +1,4 @@
-{
-  config,
-  pkgs,
-  ...
-}:
+{ pkgs, ... }:
 {
   users = {
     users.nadeem = {
@@ -10,7 +6,6 @@
       shell = pkgs.zsh;
       extraGroups = [
         "wheel"
-        "networkmanager"
         "docker"
       ];
       openssh.authorizedKeys.keys = [
@@ -21,10 +16,7 @@
 
     users.fiifii = {
       isNormalUser = true;
-      extraGroups = [
-        "wheel"
-        "networkmanager"
-      ];
+      extraGroups = [ "wheel" ];
     };
 
     groups.media.gid = 994;

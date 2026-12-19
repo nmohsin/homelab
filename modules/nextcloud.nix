@@ -1,13 +1,17 @@
 {
   ports,
   pkgs,
+  tailnetHost,
   ...
 }:
+let
+  inherit (import ../lib/systemd.nix) needsData;
+in
 {
   services.nextcloud = {
     enable = true;
     package = pkgs.nextcloud35;
-    hostName = "moyfii.tail083295.ts.net";
+    hostName = tailnetHost;
     home = "/data/nextcloud";
     maxUploadSize = "10G";
     configureRedis = true;
@@ -21,7 +25,7 @@
     settings = {
       overwriteprotocol = "http";
       trusted_domains = [
-        "moyfii.tail083295.ts.net"
+        tailnetHost
         "moyfii"
       ];
       default_phone_region = "US";
@@ -32,7 +36,7 @@
     phpOptions."opcache.interned_strings_buffer" = "16";
   };
 
-  services.nginx.virtualHosts."moyfii.tail083295.ts.net" = {
+  services.nginx.virtualHosts.${tailnetHost} = {
     listen = [
       {
         addr = "0.0.0.0";
@@ -41,15 +45,13 @@
     ];
   };
 
+  # Nextcloud's files live on ZFS at /data/nextcloud (the module creates the directory).
   systemd.services = {
-    nextcloud-setup.after = [ "zfs-import-tank.service" ];
-    phpfpm-nextcloud.after = [ "zfs-import-tank.service" ];
-    nginx.after = [ "zfs-import-tank.service" ];
+    nextcloud-setup = needsData;
+    phpfpm-nextcloud = needsData;
+    nextcloud-cron = needsData;
+    nginx = needsData;
   };
-
-  system.activationScripts.nextcloud-dirs.text = ''
-    mkdir -p /data/nextcloud
-  '';
 
   networking.firewall.interfaces.tailscale0.allowedTCPPorts = [ ports.nextcloud ];
 }

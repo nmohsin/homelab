@@ -1,4 +1,7 @@
 { pkgs, ports, ... }:
+let
+  inherit (import ../lib/systemd.nix) hardened;
+in
 {
   services.stirling-pdf = {
     enable = true;
@@ -9,14 +12,8 @@
     };
   };
 
-  systemd.services = {
-    stirling-pdf.serviceConfig = {
-      NoNewPrivileges = true;
-      PrivateTmp = true;
-      ProtectHome = true;
-      ProtectSystem = "strict";
-    };
-  };
+  # No extra writable paths: the module already gives the service its own state directory.
+  systemd.services.stirling-pdf.serviceConfig = hardened [ ];
 
   networking.firewall.interfaces.tailscale0.allowedTCPPorts = [ ports.stirlingPdf ];
 }

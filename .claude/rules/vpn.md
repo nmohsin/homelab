@@ -1,6 +1,6 @@
 ---
 paths:
-  - "modules/vpn.nix"
+  - "modules/downloads.nix"
   - "secrets/protonvpn.conf"
   - "docs/protonvpn.md"
 ---

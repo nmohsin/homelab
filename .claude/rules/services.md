@@ -1,6 +1,7 @@
 ---
 paths:
   - "modules/arr.nix"
+  - "modules/jellyfin.nix"
   - "modules/nextcloud.nix"
   - "modules/paperless.nix"
   - "modules/immich.nix"
@@ -21,8 +22,8 @@ paths:
   `/downloads`, local `/data/downloads`.
 - Readarr can't use qBittorrent 5.x as a download client (rejects the 204 auth response; Readarr is
   unmaintained). Search and library management still work.
-- The Jellyseerr service is now `services.seerr` (ports and Homepage still say jellyseerr). Its
-  integrations are configured in its web UI.
+- Seerr (formerly Jellyseerr) is `services.seerr` in `jellyfin.nix`; its state dir is still
+  `/var/lib/jellyseerr`. Its integrations are configured in its web UI.
 - Recyclarr syncs TRaSH profiles into Sonarr and Radarr every 6h and overwrites manual edits to the
   synced profiles. It bind-mounts the host `/etc/resolv.conf`; Docker's generated one can't resolve
   github.com.
@@ -56,4 +57,5 @@ paths:
 - RaveBSD's qBittorrent and library credentials are set in its admin panel; its seccomp profile is
   `modules/files/seccomp-chromium.json`.
 - Homepage config is written to `/var/lib/homepage/` on every rebuild from `modules/homepage.nix`;
-  UI edits don't persist. Links use `http://moyfii.tail083295.ts.net:PORT`.
+  UI edits don't persist. Tiles are built with `tile "Name" "icon" ports.x "Description"` and
+  written out with `builtins.toJSON` (JSON is valid YAML).
