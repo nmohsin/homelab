@@ -23,7 +23,7 @@ sops-edit:
     sops secrets/protonvpn.conf
 
 sops-rotate:
-    for file in secrets/*; do sops --rotate --in-place "$$file"; done
+    for file in secrets/*; do sops --rotate --in-place "$file"; done
 
 sops-update:
-    for file in secrets/*; do sops updatekeys "$$file"; done
+    for file in secrets/*; do sops updatekeys "$file"; done
