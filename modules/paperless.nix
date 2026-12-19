@@ -13,8 +13,7 @@
     settings = {
       PAPERLESS_TIME_ZONE = "America/Los_Angeles";
       PAPERLESS_OCR_LANGUAGE = "eng";
-      PAPERLESS_DBENGINE = "postgresql";
-      PAPERLESS_CONSUMER_POLLING = 30;
+      PAPERLESS_CONSUMER_POLLING_INTERVAL = 30;
       PAPERLESS_CONSUMER_RECURSIVE = true;
       PAPERLESS_CONSUMER_SUBDIRS_AS_TAGS = true;
     };

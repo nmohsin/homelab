@@ -3,7 +3,7 @@
 ## Identity
 
 - Hostname: moyfii
-- NixOS 25.11, flakes enabled
+- NixOS 26.11, flakes enabled (`system.stateVersion` stays 25.11)
 - Remote: git@github.com:nmohsin/homelab.git
 - Rebuild: `just deploy` (or `sudo nixos-rebuild switch --flake '.#homelab'`)
 
@@ -84,7 +84,9 @@
 - Expect `services.jellyseerr` → `services.seerr` module rename in a future nixpkgs update (PR #500782)
 - Homepage config at `/var/lib/homepage/` is overwritten on every rebuild — edit `modules/homepage.nix`, not the container filesystem
 - Nextcloud's NixOS module owns the nginx config — adding another nginx-backed service requires coordinating virtual hosts
-- Nextcloud `adminpassFile` is only read on first install; change password via web UI or `nextcloud-occ user:resetpassword admin`
+- Paperless uses SQLite (`/data/paperless/data/db.sqlite3`) — v3 obeys `PAPERLESS_DBENGINE`, so don't set it without migrating the data
+- Sonarr is pinned to 4.x via the `nixpkgs-sonarr4` input because 26.11 ships a v5 prerelease; `nix flake update` won't move it
+- Nextcloud admin user is not managed by Nix; change its password via web UI or `nextcloud-occ user:resetpassword admin`
 - Nextcloud upgrades are version-locked (`pkgs.nextcloud33`) — can't skip major versions, bump explicitly
 - AudioBookshelf reads/writes `/data/media` (ReadWritePaths) and `/var/lib/audiobookshelf`; libraries are configured in the AB web UI, not Nix — state persists in `/var/lib/audiobookshelf`
 - AudioBookshelf has no `/metrics` endpoint (upstream issue advplyr/audiobookshelf#3831) — monitor via Uptime Kuma only, not Prometheus

@@ -2,7 +2,9 @@
   description = "Homelab NixOS configuration";
 
   inputs = {
-    nixpkgs.url = "github:NixOS/nixpkgs/nixos-26.05";
+    nixpkgs.url = "github:NixOS/nixpkgs/nixos-26.11";
+    # Last 26.05 revision we ran. 26.11 ships a Sonarr 5 prerelease; drop this once 5 is stable.
+    nixpkgs-sonarr4.url = "github:NixOS/nixpkgs/b18a4b905f8d028dc4476412e6d6891728695379";
     sops-nix = {
       url = "github:Mic92/sops-nix";
       inputs.nixpkgs.follows = "nixpkgs";
@@ -13,6 +15,7 @@
     {
       self,
       nixpkgs,
+      nixpkgs-sonarr4,
       sops-nix,
     }:
     {
@@ -21,6 +24,7 @@
       nixosConfigurations.homelab = nixpkgs.lib.nixosSystem {
         system = "x86_64-linux";
         specialArgs = {
+          sonarr4 = nixpkgs-sonarr4.legacyPackages.x86_64-linux.sonarr;
           ports = {
             jellyfin = 8096;
             sonarr = 8989;

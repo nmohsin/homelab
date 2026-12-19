@@ -14,8 +14,6 @@
 
     config = {
       dbtype = "pgsql";
-      adminpassFile = "/data/nextcloud/initial-admin-password";
-      adminuser = "admin";
     };
 
     database.createLocally = true;
@@ -51,10 +49,6 @@
 
   system.activationScripts.nextcloud-dirs.text = ''
     mkdir -p /data/nextcloud
-    if [ ! -f /data/nextcloud/initial-admin-password ]; then
-      echo "changeme-on-first-login" > /data/nextcloud/initial-admin-password
-      chmod 600 /data/nextcloud/initial-admin-password
-    fi
   '';
 
   networking.firewall.interfaces.tailscale0.allowedTCPPorts = [ ports.nextcloud ];

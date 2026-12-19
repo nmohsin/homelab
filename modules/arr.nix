@@ -3,6 +3,7 @@
   lib,
   ports,
   pkgs,
+  sonarr4,
   ...
 }:
 let
@@ -56,7 +57,10 @@ in
 
   services = {
     prowlarr.enable = true;
-    sonarr.enable = true;
+    sonarr = {
+      enable = true;
+      package = sonarr4;
+    };
     radarr.enable = true;
     readarr.enable = true;
     jellyfin.enable = true;
@@ -137,10 +141,7 @@ in
     bazarr = {
       after = [ "zfs-import-tank.service" ];
       serviceConfig = {
-        NoNewPrivileges = true;
-        PrivateTmp = true;
-        ProtectHome = true;
-        ProtectSystem = "strict";
+        ProtectSystem = lib.mkForce "strict";
         UMask = lib.mkForce "0002";
         ReadWritePaths = [
           "/var/lib/bazarr"
