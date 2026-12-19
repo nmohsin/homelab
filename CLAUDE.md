@@ -89,7 +89,7 @@
 - Paperless uses SQLite (`/data/paperless/data/db.sqlite3`) — v3 obeys `PAPERLESS_DBENGINE`, so don't set it without migrating the data
 - Sonarr is pinned to 4.x via the `nixpkgs-sonarr4` input because 26.11 ships a v5 prerelease; `nix flake update` won't move it
 - Nextcloud admin user is not managed by Nix; change its password via web UI or `nextcloud-occ user:resetpassword admin`
-- Nextcloud upgrades are version-locked (`pkgs.nextcloud33`) — can't skip major versions, bump explicitly
+- Nextcloud upgrades are version-locked (`pkgs.nextcloud34`) — can't skip major versions, bump explicitly
 - AudioBookshelf reads/writes `/data/media` (ReadWritePaths) and `/var/lib/audiobookshelf`; libraries are configured in the AB web UI, not Nix — state persists in `/var/lib/audiobookshelf`
 - AudioBookshelf has no `/metrics` endpoint (upstream issue advplyr/audiobookshelf#3831) — monitor via Uptime Kuma only, not Prometheus
 - Mousehole state (MAM cookie) lives in `/var/lib/mousehole` — not managed by Nix. Paste the `mam_id` cookie once via the web UI after first deploy
