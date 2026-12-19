@@ -49,6 +49,7 @@ in
   systemd.services = {
     nextcloud-setup = needsData;
     phpfpm-nextcloud = needsData;
+    nextcloud-cron = needsData;
     nginx = needsData;
   };
 
