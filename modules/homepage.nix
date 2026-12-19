@@ -1,119 +1,65 @@
 {
-  config,
   pkgs,
   ports,
+  tailnetHost,
   ...
 }:
 let
-  host = "moyfii.tail083295.ts.net";
+  # One dashboard tile. Homepage links to the service and pings the same URL for its status dot.
+  tile = name: icon: port: description: {
+    ${name} = {
+      inherit icon description;
+      href = "http://${tailnetHost}:${toString port}";
+      ping = "http://${tailnetHost}:${toString port}";
+    };
+  };
 
-  servicesYaml = pkgs.writeText "homepage-services.yaml" ''
-    - Media:
-        - Jellyfin:
-            icon: jellyfin.png
-            href: http://${host}:${toString ports.jellyfin}
-            description: Media server
-            ping: http://${host}:${toString ports.jellyfin}
-        - Seerr:
-            icon: jellyseerr.png
-            href: http://${host}:${toString ports.jellyseerr}
-            description: Media requests
-            ping: http://${host}:${toString ports.jellyseerr}
-        - Sonarr:
-            icon: sonarr.png
-            href: http://${host}:${toString ports.sonarr}
-            description: TV shows
-            ping: http://${host}:${toString ports.sonarr}
-        - Radarr:
-            icon: radarr.png
-            href: http://${host}:${toString ports.radarr}
-            description: Movies
-            ping: http://${host}:${toString ports.radarr}
-        - Prowlarr:
-            icon: prowlarr.png
-            href: http://${host}:${toString ports.prowlarr}
-            description: Indexers
-            ping: http://${host}:${toString ports.prowlarr}
-        - Bazarr:
-            icon: bazarr.png
-            href: http://${host}:${toString ports.bazarr}
-            description: Subtitles
-            ping: http://${host}:${toString ports.bazarr}
-    - Books:
-        - RaveBSD:
-            icon: mdi-book-search
-            href: http://${host}:${toString ports.ravebsd}
-            description: Book and audiobook search
-            ping: http://${host}:${toString ports.ravebsd}
-        - AudioBookshelf:
-            icon: audiobookshelf.png
-            href: http://${host}:${toString ports.audiobookshelf}
-            description: Audiobook and podcast server
-            ping: http://${host}:${toString ports.audiobookshelf}
-        - Storyteller:
-            icon: mdi-book-play
-            href: http://${host}:${toString ports.storyteller}
-            description: Narrated ebook sync
-            ping: http://${host}:${toString ports.storyteller}
-        - Readarr:
-            icon: readarr.png
-            href: http://${host}:${toString ports.readarr}
-            description: Ebook and audiobook downloader
-            ping: http://${host}:${toString ports.readarr}
-    - Downloads:
-        - qBittorrent:
-            icon: qbittorrent.png
-            href: http://${host}:${toString ports.qbittorrent}
-            description: Torrent client (via ProtonVPN)
-            ping: http://${host}:${toString ports.qbittorrent}
-        - Mousehole:
-            icon: mdi-mouse
-            href: http://${host}:${toString ports.mousehole}
-            description: MAM dynamic seedbox IP updater
-            ping: http://${host}:${toString ports.mousehole}
-        - FlareSolverr:
-            icon: flaresolverr.png
-            href: http://${host}:${toString ports.flaresolverr}
-            description: Cloudflare bypass
-            ping: http://${host}:${toString ports.flaresolverr}
-    - Documents:
-        - Paperless-ngx:
-            icon: paperless-ngx.png
-            href: http://${host}:${toString ports.paperless}
-            description: Document management
-            ping: http://${host}:${toString ports.paperless}
-        - Nextcloud:
-            icon: nextcloud.png
-            href: http://${host}:${toString ports.nextcloud}
-            description: File sync and sharing
-            ping: http://${host}:${toString ports.nextcloud}
-        - Immich:
-            icon: immich.png
-            href: http://${host}:${toString ports.immich}
-            description: Photo and video backup
-            ping: http://${host}:${toString ports.immich}
-        - Stirling PDF:
-            icon: stirling-pdf.png
-            href: http://${host}:${toString ports.stirlingPdf}
-            description: PDF tools
-            ping: http://${host}:${toString ports.stirlingPdf}
-    - Monitoring:
-        - Uptime Kuma:
-            icon: uptime-kuma.png
-            href: http://${host}:${toString ports.uptimekuma}
-            description: Service uptime monitoring
-            ping: http://${host}:${toString ports.uptimekuma}
-        - Grafana:
-            icon: grafana.png
-            href: http://${host}:${toString ports.grafana}
-            description: Metrics dashboards
-            ping: http://${host}:${toString ports.grafana}
-        - Prometheus:
-            icon: prometheus.png
-            href: http://${host}:${toString ports.prometheus}
-            description: Metrics collection
-            ping: http://${host}:${toString ports.prometheus}
-  '';
+  # Groups appear in the order listed in settings.yaml below; tiles in the order listed here.
+  services = [
+    {
+      Media = [
+        (tile "Jellyfin" "jellyfin.png" ports.jellyfin "Media server")
+        (tile "Seerr" "jellyseerr.png" ports.seerr "Media requests")
+        (tile "Sonarr" "sonarr.png" ports.sonarr "TV shows")
+        (tile "Radarr" "radarr.png" ports.radarr "Movies")
+        (tile "Prowlarr" "prowlarr.png" ports.prowlarr "Indexers")
+        (tile "Bazarr" "bazarr.png" ports.bazarr "Subtitles")
+      ];
+    }
+    {
+      Books = [
+        (tile "RaveBSD" "mdi-book-search" ports.ravebsd "Book and audiobook search")
+        (tile "AudioBookshelf" "audiobookshelf.png" ports.audiobookshelf "Audiobook and podcast server")
+        (tile "Storyteller" "mdi-book-play" ports.storyteller "Narrated ebook sync")
+        (tile "Readarr" "readarr.png" ports.readarr "Ebook and audiobook downloader")
+      ];
+    }
+    {
+      Downloads = [
+        (tile "qBittorrent" "qbittorrent.png" ports.qbittorrent "Torrent client (via ProtonVPN)")
+        (tile "Mousehole" "mdi-mouse" ports.mousehole "MAM dynamic seedbox IP updater")
+        (tile "FlareSolverr" "flaresolverr.png" ports.flaresolverr "Cloudflare bypass")
+      ];
+    }
+    {
+      Documents = [
+        (tile "Paperless-ngx" "paperless-ngx.png" ports.paperless "Document management")
+        (tile "Nextcloud" "nextcloud.png" ports.nextcloud "File sync and sharing")
+        (tile "Immich" "immich.png" ports.immich "Photo and video backup")
+        (tile "Stirling PDF" "stirling-pdf.png" ports.stirlingPdf "PDF tools")
+      ];
+    }
+    {
+      Monitoring = [
+        (tile "Uptime Kuma" "uptime-kuma.png" ports.uptimeKuma "Service uptime monitoring")
+        (tile "Grafana" "grafana.png" ports.grafana "Metrics dashboards")
+        (tile "Prometheus" "prometheus.png" ports.prometheus "Metrics collection")
+      ];
+    }
+  ];
+
+  # JSON is valid YAML, so Nix data can be written out with toJSON.
+  servicesYaml = pkgs.writeText "homepage-services.yaml" (builtins.toJSON services);
 
   settingsYaml = pkgs.writeText "homepage-settings.yaml" ''
     title: moyfii
@@ -157,7 +103,7 @@ in
   virtualisation.oci-containers.containers.homepage = {
     image = "ghcr.io/gethomepage/homepage:latest";
     environment = {
-      HOMEPAGE_ALLOWED_HOSTS = "moyfii:${toString ports.homepage},${host}:${toString ports.homepage}";
+      HOMEPAGE_ALLOWED_HOSTS = "moyfii:${toString ports.homepage},${tailnetHost}:${toString ports.homepage}";
     };
     volumes = [
       "/var/lib/homepage:/app/config"

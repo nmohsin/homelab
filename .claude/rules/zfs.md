@@ -15,3 +15,6 @@ paths:
   `tank/downloads` is excluded with `=false`. Neither property is in Nix.
 - ZED alerts go to the public ntfy.sh topic `homelab-moyfii-zfs` (`ntfyTopic` in `modules/zfs.nix`).
 - Datasets that a service requires (e.g. `tank/immich`) are created by hand before first deploy.
+- Services that read or write `/data` order themselves `after = [ "zfs-mount.service" ];`.
+  `zfs-import-tank.service` only imports the pool; datasets are mounted afterwards by `zfs-mount`.
+  Immich also asserts `/data/immich` is a mount point because it lives on its own dataset.

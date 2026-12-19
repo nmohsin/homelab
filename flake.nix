@@ -25,35 +25,48 @@
         system = "x86_64-linux";
         specialArgs = {
           sonarr4 = nixpkgs-sonarr4.legacyPackages.x86_64-linux.sonarr;
+          # moyfii's Tailscale MagicDNS name, used in links and allowed-host lists.
+          tailnetHost = "moyfii.tail083295.ts.net";
           ports = {
+            # Media
             jellyfin = 8096;
+            seerr = 5055;
             sonarr = 8989;
             radarr = 7878;
             readarr = 8787;
             prowlarr = 9696;
             bazarr = 6767;
+
+            # Books
+            ravebsd = 8888;
+            audiobookshelf = 13378;
+            storyteller = 8001;
+
+            # Downloads
             qbittorrent = 8080;
             mousehole = 5010;
             flaresolverr = 8191;
-            homepage = 3000;
-            uptimekuma = 3001;
+
+            # Documents
             paperless = 28981;
             nextcloud = 8085;
-            jellyseerr = 5055;
+            immich = 2283;
+            stirlingPdf = 8490;
+
+            # Monitoring (the exporters and cAdvisor are localhost-only)
+            homepage = 3000;
+            uptimeKuma = 3001;
             prometheus = 9090;
             grafana = 3030;
             nodeExporter = 9100;
             cadvisor = 9800;
-            exportarrSonarr = 9707;
-            exportarrRadarr = 9708;
-            exportarrProwlarr = 9709;
-            exportarrBazarr = 9710;
-            exportarrReadarr = 9711;
-            stirlingPdf = 8490;
-            audiobookshelf = 13378;
-            ravebsd = 8888;
-            storyteller = 8001;
-            immich = 2283;
+            exportarr = {
+              sonarr = 9707;
+              radarr = 9708;
+              prowlarr = 9709;
+              bazarr = 9710;
+              readarr = 9711;
+            };
           };
         };
         modules = [

@@ -1,16 +1,13 @@
-{
-  config,
-  pkgs,
-  ...
-}:
+{ pkgs, ... }:
 {
   users = {
     users.nadeem = {
       isNormalUser = true;
+      # Pinned because containers run as this user (PUID in downloads.nix, --user in ravebsd.nix).
+      uid = 1000;
       shell = pkgs.zsh;
       extraGroups = [
         "wheel"
-        "networkmanager"
         "docker"
       ];
       openssh.authorizedKeys.keys = [
@@ -21,10 +18,7 @@
 
     users.fiifii = {
       isNormalUser = true;
-      extraGroups = [
-        "wheel"
-        "networkmanager"
-      ];
+      extraGroups = [ "wheel" ];
     };
 
     groups.media.gid = 994;

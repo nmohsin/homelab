@@ -1,8 +1,4 @@
-{
-  config,
-  pkgs,
-  ...
-}:
+{ pkgs, ... }:
 let
   # ntfy.sh is a public service — anyone who knows this topic can subscribe.
   # Use a hard-to-guess name or run a self-hosted ntfy instance.
@@ -27,8 +23,7 @@ in
     zfs.extraPools = [ "tank" ];
   };
 
-  # Generate with: head -c 8 /etc/machine-id
-  # Required by ZFS on NixOS — set this after running the command on the target machine
+  # Required by ZFS on NixOS. Must match `head -c 8 /etc/machine-id` on moyfii.
   networking.hostId = "a086514d";
 
   # Automated snapshots — snapshots are copy-on-write and use minimal space

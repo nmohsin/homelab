@@ -1,8 +1,27 @@
 {
   config,
+  lib,
   ports,
+  tailnetHost,
   ...
 }:
+let
+  # Metrics for one arr app (sonarr, radarr, ...), served by exportarr on its own port.
+  exportarrFor =
+    app: port:
+    lib.nameValuePair "exportarr-${app}" {
+      enable = true;
+      inherit port;
+      url = "http://localhost:${toString ports.${app}}";
+      apiKeyFile = config.sops.secrets."${app}_api_key".path;
+    };
+
+  # A Prometheus scrape job for a metrics endpoint on this machine.
+  scrapeLocal = name: port: {
+    job_name = name;
+    static_configs = [ { targets = [ "localhost:${toString port}" ]; } ];
+  };
+in
 {
   services.prometheus = {
     enable = true;
@@ -17,68 +36,15 @@
           "systemd"
         ];
       };
-      exportarr-sonarr = {
-        enable = true;
-        port = ports.exportarrSonarr;
-        url = "http://localhost:${toString ports.sonarr}";
-        apiKeyFile = config.sops.secrets.sonarr_api_key.path;
-      };
-      exportarr-radarr = {
-        enable = true;
-        port = ports.exportarrRadarr;
-        url = "http://localhost:${toString ports.radarr}";
-        apiKeyFile = config.sops.secrets.radarr_api_key.path;
-      };
-      exportarr-prowlarr = {
-        enable = true;
-        port = ports.exportarrProwlarr;
-        url = "http://localhost:${toString ports.prowlarr}";
-        apiKeyFile = config.sops.secrets.prowlarr_api_key.path;
-      };
-      exportarr-bazarr = {
-        enable = true;
-        port = ports.exportarrBazarr;
-        url = "http://localhost:${toString ports.bazarr}";
-        apiKeyFile = config.sops.secrets.bazarr_api_key.path;
-      };
-      exportarr-readarr = {
-        enable = true;
-        port = ports.exportarrReadarr;
-        url = "http://localhost:${toString ports.readarr}";
-        apiKeyFile = config.sops.secrets.readarr_api_key.path;
-      };
-    };
+    }
+    # exportarr-sonarr, exportarr-radarr, ... one per entry in ports.exportarr.
+    // lib.mapAttrs' exportarrFor ports.exportarr;
 
     scrapeConfigs = [
-      {
-        job_name = "node";
-        static_configs = [ { targets = [ "localhost:${toString ports.nodeExporter}" ]; } ];
-      }
-      {
-        job_name = "sonarr";
-        static_configs = [ { targets = [ "localhost:${toString ports.exportarrSonarr}" ]; } ];
-      }
-      {
-        job_name = "radarr";
-        static_configs = [ { targets = [ "localhost:${toString ports.exportarrRadarr}" ]; } ];
-      }
-      {
-        job_name = "prowlarr";
-        static_configs = [ { targets = [ "localhost:${toString ports.exportarrProwlarr}" ]; } ];
-      }
-      {
-        job_name = "bazarr";
-        static_configs = [ { targets = [ "localhost:${toString ports.exportarrBazarr}" ]; } ];
-      }
-      {
-        job_name = "readarr";
-        static_configs = [ { targets = [ "localhost:${toString ports.exportarrReadarr}" ]; } ];
-      }
-      {
-        job_name = "cadvisor";
-        static_configs = [ { targets = [ "localhost:${toString ports.cadvisor}" ]; } ];
-      }
-    ];
+      (scrapeLocal "node" ports.nodeExporter)
+      (scrapeLocal "cadvisor" ports.cadvisor)
+    ]
+    ++ lib.mapAttrsToList scrapeLocal ports.exportarr;
   };
 
   services.grafana = {
@@ -87,7 +53,7 @@
     settings.server = {
       http_addr = "0.0.0.0";
       http_port = ports.grafana;
-      domain = "moyfii.tail083295.ts.net";
+      domain = tailnetHost;
     };
     provision = {
       enable = true;
@@ -135,7 +101,7 @@
   };
 
   networking.firewall.interfaces.tailscale0.allowedTCPPorts = [
-    ports.uptimekuma
+    ports.uptimeKuma
     ports.prometheus
     ports.grafana
   ];
