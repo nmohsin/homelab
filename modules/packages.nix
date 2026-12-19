@@ -16,6 +16,7 @@
     eza
     fzf
     zoxide
+    ghostty.terminfo # lets SSH sessions from Ghostty find xterm-ghostty
 
     # Search & find
     fd
