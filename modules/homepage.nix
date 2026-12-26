@@ -28,9 +28,14 @@ let
     }
     {
       Books = [
-        (tile "RaveBSD" "mdi-book-search" ports.ravebsd "Book and audiobook search")
+        # RaveBSD isn't in Homepage's icon set, so this is the app's own favicon, pinned to a release.
+        (tile "RaveBSD"
+          "https://raw.githubusercontent.com/idleendeavor/ravebsd/v2.1.0/public/img/favicon.png"
+          ports.ravebsd
+          "Book and audiobook search"
+        )
         (tile "AudioBookshelf" "audiobookshelf.png" ports.audiobookshelf "Audiobook and podcast server")
-        (tile "Storyteller" "mdi-book-play" ports.storyteller "Narrated ebook sync")
+        (tile "Storyteller" "storyteller.png" ports.storyteller "Narrated ebook sync")
         (tile "Readarr" "readarr.png" ports.readarr "Ebook and audiobook downloader")
       ];
     }
