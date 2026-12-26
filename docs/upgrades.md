@@ -39,5 +39,6 @@ The constraint: moyfii auto-upgrades from `main` at 07:00 (plus up to 1h). Never
 - **Jellyfin** major versions convert the database one-way. Remove third-party plugins first (reinstall versions built for the new release).
 - **Paperless** is on SQLite; don't set `PAPERLESS_DBENGINE`.
 - **Sonarr** stays on the `nixpkgs-sonarr4` pin until Sonarr 5 is stable.
+- **AudioBookshelf** is pinned by `nixpkgs-audiobookshelf` until the `nixos-26.11` channel has 3.0.1 or later. Then drop the input and the `package` line in `modules/audiobookshelf.nix`; `nix flake update` alone won't move it.
 - **Container images** that share Gluetun's network must be pulled with Gluetun stopped (see `docs/bootstrap.md`).
 - Rolling back NixOS doesn't roll back migrated data. Restore from the snapshot or dumps if needed.
