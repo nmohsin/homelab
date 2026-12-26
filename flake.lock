@@ -16,6 +16,22 @@
         "type": "github"
       }
     },
+    "nixpkgs-audiobookshelf": {
+      "locked": {
+        "lastModified": 1798321216,
+        "narHash": "sha256-Rq2ZA4+8jxaTMgcJzijrcArgKA6IHuLFVIP99jmzjK8=",
+        "owner": "NixOS",
+        "repo": "nixpkgs",
+        "rev": "8789496fa19d9e7a330a97e36691d738fff8d9ef",
+        "type": "github"
+      },
+      "original": {
+        "owner": "NixOS",
+        "repo": "nixpkgs",
+        "rev": "8789496fa19d9e7a330a97e36691d738fff8d9ef",
+        "type": "github"
+      }
+    },
     "nixpkgs-sonarr4": {
       "locked": {
         "lastModified": 1797455030,
@@ -35,6 +51,7 @@
     "root": {
       "inputs": {
         "nixpkgs": "nixpkgs",
+        "nixpkgs-audiobookshelf": "nixpkgs-audiobookshelf",
         "nixpkgs-sonarr4": "nixpkgs-sonarr4",
         "sops-nix": "sops-nix"
       }

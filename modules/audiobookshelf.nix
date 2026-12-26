@@ -1,10 +1,11 @@
-{ ports, ... }:
+{ audiobookshelf3, ports, ... }:
 let
   inherit (import ../lib/systemd.nix) hardened needsData;
 in
 {
   services.audiobookshelf = {
     enable = true;
+    package = audiobookshelf3;
     host = "0.0.0.0";
     port = ports.audiobookshelf;
   };
