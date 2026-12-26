@@ -19,7 +19,7 @@ let
     {
       Media = [
         (tile "Jellyfin" "jellyfin.png" ports.jellyfin "Media server")
-        (tile "Seerr" "jellyseerr.png" ports.seerr "Media requests")
+        (tile "Seerr" "seerr.png" ports.seerr "Media requests")
         (tile "Sonarr" "sonarr.png" ports.sonarr "TV shows")
         (tile "Radarr" "radarr.png" ports.radarr "Movies")
         (tile "Prowlarr" "prowlarr.png" ports.prowlarr "Indexers")
