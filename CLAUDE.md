@@ -46,7 +46,7 @@ file you edit and reports `statix` findings. Fix what statix reports.
 - Service ports open only on `networking.firewall.interfaces.tailscale0.allowedTCPPorts`, never globally.
 - Containers use `virtualisation.oci-containers`. Never add `--restart` flags; systemd manages restarts.
 - Pin new container images to version tags. Docker only pulls missing images, so `:latest` never
-  updates. (Homepage, RaveBSD, Storyteller and qbit-port-sync are still on `:latest`.)
+  updates. (Homepage, Storyteller and qbit-port-sync are still on `:latest`.)
 - Never hand-edit `hardware-configuration.nix`.
 - Keep the LTS kernel (`pkgs.linuxPackages`); ZFS modules must match it.
 - Native services without their own hardening use `hardened [ <writable paths> ]` from
