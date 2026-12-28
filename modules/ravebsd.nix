@@ -9,7 +9,7 @@ let
 in
 {
   virtualisation.oci-containers.containers.ravebsd = {
-    image = "ghcr.io/idleendeavor/ravebsd:latest";
+    image = "ghcr.io/idleendeavor/ravebsd:3.0.0";
     environment = {
       PORT = toString ports.ravebsd;
     };

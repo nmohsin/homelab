@@ -303,4 +303,4 @@ To add a service, ask Claude Code (it follows the `nix-add-service` skill) or fo
 - Readarr can't use qBittorrent 5.x as a download client (upstream unmaintained). Search and library management work.
 - AudioBookshelf has no `/metrics` endpoint (advplyr/audiobookshelf#3831); it is monitored by Uptime Kuma only.
 - Recyclarr 9 and Sonarr 5 are deliberately not adopted yet (config rewrite needed; Sonarr 5 is a prerelease).
-- Homepage, RaveBSD, Storyteller and qbit-port-sync images are on `:latest`, which never refreshes once pulled.
+- Homepage, Storyteller and qbit-port-sync images are on `:latest`, which never refreshes once pulled.
